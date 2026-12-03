@@ -1,0 +1,11 @@
+torch>=2.2,<2.3
+transformers==4.36.2
+diffusers==0.25.0
+huggingface-hub<0.26
+einops>=0.6
+conformer
+librosa>=0.10,<0.11
+soundfile
+numpy<2
+PyYAML
+tqdm

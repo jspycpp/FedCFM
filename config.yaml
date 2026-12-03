@@ -1,0 +1,130 @@
+seed: 688
+device: cuda:0                        
+threads: 4
+output_root: /path/to/experiments
+experiment_name: fedcfm
+xlsr:
+  model_dir: /path/to/xlsr-300m
+  layer: 5                            # Frozen hidden-state index for online extraction.
+  sample_rate: 16000
+  cut_samples: 64600                   
+training:
+  rounds: 70
+  arrival_interval: 10                 # Rounds between attack arrivals and generator exchanges.
+  local_epochs: 10
+  classifier_batch_size: 512           # Classifier training batch size.
+  learning_rate: 0.00001
+  weight_decay: 0.0
+  kd_weight: 0.3                     
+  kd_temperature: 1.0
+  fedprox_mu: 0.0                      # Proximal penalty coefficient
+  num_workers: 4
+cfm:
+  channels: [256, 256]
+  attention_head_dim: 64
+  num_heads: 16
+  n_blocks: 1
+  num_mid_blocks: 2
+  dropout: 0.05
+  act_fn: snakebeta
+  sigma_min: 0.000001
+  steps: 10
+  # Generator epochs for initialization and incremental updates.
+  initial_epochs: 10
+  update_epochs: 10
+  learning_rate: 0.00001
+  cfm_batch_size: 64                   # Generator training batch size.
+  supcon_weight: 0.7
+  supcon_temperature: 0.07
+replay:
+  local_per_type: 2500                 # Local spoof replay samples per attack type.
+  external_per_type: 2500              # Generated samples per missing external attack type.
+  cfm_history_per_type: 2500            # Historical samples per attack type for generator updates.
+  storage_dtype: float32               # Temporary memory-mapped feature dtype.
+# Attack arrival order for each client.
+clients:
+  client1:
+    dataset: 19la
+    train_root: /path/to/19la/train
+    train_protocol: /path/to/19la/protocols/train.txt
+    dev_root: /path/to/19la/dev
+    dev_protocol: /path/to/19la/protocols/dev.txt
+    base_types: [A01, A02, A03, A04, A05, A06]
+    incremental_types: [S01, S05, S09, S13, S17, S21, S25]
+  client2:
+    dataset: cfad
+    train_root: /path/to/cfad/train
+    train_protocol: /path/to/cfad/protocols/train.txt
+    dev_root: /path/to/cfad/dev
+    dev_protocol: /path/to/cfad/protocols/dev.txt
+    base_types: [C01, C02, C03, C04, C05, C06, C07, C08]
+    incremental_types: [S02, S06, S10, S14, S18, S22, S26]
+  client3:
+    dataset: codecfake
+    train_root: /path/to/codecfake/train
+    train_protocol: /path/to/codecfake/label/train.txt
+    dev_root: /path/to/codecfake/dev
+    dev_protocol: /path/to/codecfake/label/dev.txt
+    base_types: [F01, F02, F03, F04, F05, F06]
+    incremental_types: [S03, S07, S11, S15, S19, S23, S27]
+  client4:
+    dataset: asv5
+    train_root: /path/to/asv5/train
+    train_protocol: /path/to/asv5/protocols/ASVspoof5.train.txt
+    dev_root: /path/to/asv5/dev
+    dev_protocol: /path/to/asv5/protocols/ASVspoof5.dev.track_1.txt
+    base_types: [W01, W02, W03, W04, W05, W06, W07, W08]
+    incremental_types: [S04, S08, S12, S16, S20, S24, S28]
+speechfake:
+  raw_root: /path/to/speechfake
+  train_protocol: /path/to/speechfake/protocols/train_all.csv
+evaluation:
+  datasets:                           # Evaluation dataset paths and protocols.
+    19LA:
+      format: asv2019
+      root: /path/to/19la/eval
+      protocol: /path/to/19la/protocols/ASVspoof2019.LA.cm.eval.trl.txt
+    CFAD:
+      format: cfad_eval
+      root: /path/to/cfad/clean/test_see
+      protocol: /path/to/cfad/clean/test_see.txt
+    ASV5:
+      format: asv5
+      root: /path/to/asv5/eval
+      protocol: /path/to/asv5/protocols/ASVspoof5.eval.track_1.txt
+    CodecFake:
+      format: codecfake_eval
+      root: /path/to/codecfake/test
+      protocol_root: /path/to/codecfake/label
+      conditions: [C1, C2, C3, C4, C5, C6, C7]
+    SpeechFake:
+      format: speechfake
+      root: /path/to/speechfake
+      protocol: /path/to/speechfake/protocols/test_all.csv
+    21LA:
+      format: asv2021
+      subset: eval
+      root: /path/to/21la/eval
+      protocol: /path/to/21la/protocols/trial_metadata.txt
+    21DF:
+      format: asv2021
+      subset: eval
+      root: /path/to/21df/eval
+      protocol: /path/to/21df/protocols/trial_metadata.txt
+    ITW:
+      format: itw
+      root: /path/to/itw/audio
+      protocol: /path/to/itw/meta.csv
+    ADD22:
+      format: add22
+      root: /path/to/add22/wav
+      protocol: /path/to/add22/track3_R2_label.txt
+    AI4T:
+      format: ai4t
+      root: /path/to/ai4t
+    SONAR:
+      format: sonar
+      root: /path/to/sonar
+    CD-ADD:
+      format: cdadd
+      root: /path/to/cd-add
